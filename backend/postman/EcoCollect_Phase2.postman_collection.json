@@ -1,0 +1,2205 @@
+{
+  "info": {
+    "name": "EcoCollect API – Phase 2",
+    "description": "Run against a freshly seeded local database:\n  php artisan migrate:fresh --seed\n  php artisan serve\nDev login works only when APP_ENV=local and ECO_DEV_AUTH=true.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "API root",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('dev auth on locally', () => pm.expect(pm.response.json().data.dev_auth).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Dev auth (local only)",
+      "item": [
+        {
+          "name": "Dev login – admin@ecocollect.my",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dev/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dev",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ecocollect.my\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.collectionVariables.set('admin_token', pm.response.json().data.token);",
+                  "pm.collectionVariables.set('admin_id', pm.response.json().data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dev login – member@ecocollect.my",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dev/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dev",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member@ecocollect.my\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.collectionVariables.set('member_token', pm.response.json().data.token);",
+                  "pm.collectionVariables.set('member_id', pm.response.json().data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dev login – member2@ecocollect.my",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dev/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dev",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member2@ecocollect.my\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.collectionVariables.set('member2_token', pm.response.json().data.token);",
+                  "pm.collectionVariables.set('member2_id', pm.response.json().data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dev login – operator@ecocollect.my",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dev/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dev",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator@ecocollect.my\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.collectionVariables.set('operator_token', pm.response.json().data.token);",
+                  "pm.collectionVariables.set('operator_id', pm.response.json().data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dev login – operator2@ecocollect.my",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dev/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dev",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator2@ecocollect.my\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.collectionVariables.set('operator2_token', pm.response.json().data.token);",
+                  "pm.collectionVariables.set('operator2_id', pm.response.json().data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I (member)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('role member', () => pm.expect(pm.response.json().data.role).to.eql('member'));",
+                  "pm.collectionVariables.set('member_balance_start', pm.response.json().data.points_balance);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Admin lists members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users?role=member",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "member"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('5 members', () => pm.expect(pm.response.json().data.meta.total).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin creates user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Member\",\n  \"email\": \"postman.{{$timestamp}}@example.com\",\n  \"phone\": \"012-000 7777\",\n  \"role\": \"member\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.collectionVariables.set('new_user_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin retrieves created user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{new_user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{new_user_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('name', () => pm.expect(pm.response.json().data.name).to.eql('Postman Member'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validation error (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"role\": \"superuser\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });",
+                  "pm.test('field errors', () => pm.expect(pm.response.json().errors).to.have.keys('name','email','role'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member cannot list users (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member cannot view another user (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{member2_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{member2_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member cannot make self admin (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{member_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Catalogue (public)",
+      "item": [
+        {
+          "name": "Centres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/centres",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "centres"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('>=5 centres', () => pm.expect(pm.response.json().data.length).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Centres accepting Electronics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/centres?category=Electronics",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "centres"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Electronics"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('all accept electronics', () => pm.response.json().data.forEach(c => pm.expect(c.categories.map(x=>x.category_name)).to.include('Electronics')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Centres nearest first",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/centres?lat=3.0733&lng=101.5185",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "centres"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "3.0733"
+                },
+                {
+                  "key": "lng",
+                  "value": "101.5185"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data; pm.test('sorted by distance', () => { for (let i=1;i<d.length;i++) pm.expect(d[i].distance_km).to.be.at.least(d[i-1].distance_km); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search centres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/centres?search=Setia",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "centres"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Setia"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.test('6 categories', () => pm.expect(d.length).to.eql(6));",
+                  "pm.collectionVariables.set('cat_plastic', d.find(c => c.category_name==='Plastic').id);",
+                  "pm.collectionVariables.set('cat_paper', d.find(c => c.category_name==='Paper').id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rewards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rewards",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rewards"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('reward_rm5', d.find(r => r.reward_name==='RM5 Recycling Voucher').id);",
+                  "pm.collectionVariables.set('reward_rm20', d.find(r => r.reward_name==='RM20 Shopping Voucher').id);",
+                  "pm.collectionVariables.set('reward_oos', d.find(r => r.quantity_available===0).id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Pickup workflow",
+      "item": [
+        {
+          "name": "Member submits pickup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"collection_address\": \"No. 7, Jalan Postman 1/1, Seksyen 7, 40000 Shah Alam (test)\",\n  \"latitude\": 3.0733,\n  \"longitude\": 101.5185,\n  \"preferred_date\": \"{{pickup_date}}\",\n  \"preferred_time\": \"10:00 AM – 12:00 PM\",\n  \"notes\": \"Postman run\",\n  \"items\": [\n    {\n      \"category_id\": \"{{cat_plastic}}\",\n      \"estimated_weight\": 3\n    },\n    {\n      \"category_id\": \"{{cat_paper}}\",\n      \"estimated_weight\": 2\n    }\n  ],\n  \"images\": [\n    \"https://placehold.co/600x400/png?text=Postman\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('pickup_id', d.id);",
+                  "pm.test('pending, 90 estimated points', () => { pm.expect(d.status).to.eql('pending'); pm.expect(d.estimated_points).to.eql(90); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(Date.now()+2*86400000); pm.collectionVariables.set('pickup_date', d.toISOString().slice(0,10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Operator cannot submit pickup (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operator_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"collection_address\": \"No. 7, Jalan Postman 1/1, Seksyen 7, 40000 Shah Alam (test)\",\n  \"latitude\": 3.0733,\n  \"longitude\": 101.5185,\n  \"preferred_date\": \"{{pickup_date}}\",\n  \"preferred_time\": \"10:00 AM – 12:00 PM\",\n  \"notes\": \"Postman run\",\n  \"items\": [\n    {\n      \"category_id\": \"{{cat_plastic}}\",\n      \"estimated_weight\": 3\n    },\n    {\n      \"category_id\": \"{{cat_paper}}\",\n      \"estimated_weight\": 2\n    }\n  ],\n  \"images\": [\n    \"https://placehold.co/600x400/png?text=Postman\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(Date.now()+2*86400000); pm.collectionVariables.set('pickup_date', d.toISOString().slice(0,10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member pickup history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('only own', () => pm.response.json().data.items.forEach(p => pm.expect(p.member.id).to.eql(pm.collectionVariables.get('member_id'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other member cannot view (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member2_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups/{{pickup_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups",
+                "{{pickup_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign before approval (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups/{{pickup_id}}/assign",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups",
+                "{{pickup_id}}",
+                "assign"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operator_id\": \"{{operator_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin approves",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups/{{pickup_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups",
+                "{{pickup_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('approved', () => pm.expect(pm.response.json().data.status).to.eql('approved'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member cannot assign (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups/{{pickup_id}}/assign",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups",
+                "{{pickup_id}}",
+                "assign"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operator_id\": \"{{operator_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin assigns operator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups/{{pickup_id}}/assign",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups",
+                "{{pickup_id}}",
+                "assign"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operator_id\": \"{{operator_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('assigned', () => pm.expect(pm.response.json().data.assignment.operator_id).to.eql(pm.collectionVariables.get('operator_id')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Operator's assignments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operator_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/operators/{{operator_id}}/assignments?status=assigned",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "operators",
+                "{{operator_id}}",
+                "assignments"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "assigned"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('contains pickup', () => pm.expect(pm.response.json().data.items.map(p=>p.id)).to.include(pm.collectionVariables.get('pickup_id')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other operator cannot collect (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operator2_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups/{{pickup_id}}/collect",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups",
+                "{{pickup_id}}",
+                "collect"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actual_weight\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assigned operator collects",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operator_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pickups/{{pickup_id}}/collect",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pickups",
+                "{{pickup_id}}",
+                "collect"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"category_id\": \"{{cat_plastic}}\",\n      \"actual_weight\": 3.5\n    },\n    {\n      \"category_id\": \"{{cat_paper}}\",\n      \"actual_weight\": 2\n    }\n  ],\n  \"verification_notes\": \"Weighed on site\",\n  \"verification_image\": \"https://placehold.co/600x400/png?text=Proof\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('collection_id', d.collection.id);",
+                  "pm.test('collected, pending verification', () => { pm.expect(d.pickup.status).to.eql('collected'); pm.expect(d.collection.verification_status).to.eql('pending'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Operator cannot verify (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operator_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collections/{{collection_id}}/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collections",
+                "{{collection_id}}",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin approves verification → points",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collections/{{collection_id}}/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collections",
+                "{{collection_id}}",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"notes\": \"Weights confirmed\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.test('completed with 100 points', () => { pm.expect(d.pickup.status).to.eql('completed'); pm.expect(d.pickup.points_awarded).to.eql(100); });",
+                  "pm.test('full timeline', () => pm.expect(d.pickup.timeline.map(t=>t.status)).to.eql(['pending','approved','assigned','collected','verified','completed']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify again – no duplicate award (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collections/{{collection_id}}/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collections",
+                "{{collection_id}}",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Balance increased by exactly 100",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{member_id}}/rewards",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{member_id}}",
+                "rewards"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('+100', () => pm.expect(pm.response.json().data.points_balance).to.eql(Number(pm.collectionVariables.get('member_balance_start')) + 100));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Points history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{member_id}}/rewards/history?type=earned",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{member_id}}",
+                "rewards",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "earned"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('latest earned = 100', () => pm.expect(pm.response.json().data.items.map(t=>t.points)).to.include(100));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other member cannot view balance (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member2_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{member_id}}/rewards",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{member_id}}",
+                "rewards"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Rewards",
+      "item": [
+        {
+          "name": "Redeem RM5 voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rewards/{{reward_rm5}}/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rewards",
+                "{{reward_rm5}}",
+                "redeem"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.test('voucher code', () => pm.expect(d.redemption.voucher_code).to.match(/^ECO-[A-Z2-9]{8}$/));",
+                  "pm.test('balance -500', () => pm.expect(d.points_balance).to.eql(Number(pm.collectionVariables.get('member_balance_start')) + 100 - 500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insufficient points (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rewards/{{reward_rm20}}/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rewards",
+                "{{reward_rm20}}",
+                "redeem"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });",
+                  "pm.test('message', () => pm.expect(pm.response.json().message).to.include('Insufficient points'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Out of stock (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rewards/{{reward_oos}}/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rewards",
+                "{{reward_oos}}",
+                "redeem"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Operator cannot redeem (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operator_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rewards/{{reward_rm5}}/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rewards",
+                "{{reward_rm5}}",
+                "redeem"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Notifications",
+      "item": [
+        {
+          "name": "Member notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications?unread=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "unread",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.test('has unread', () => pm.expect(d.unread_count).to.be.above(0));",
+                  "pm.collectionVariables.set('notification_id', d.items[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark one read",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/{{notification_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notification_id}}",
+                "read"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('read', () => pm.expect(pm.response.json().data.is_read).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other user's notification (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member2_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/{{notification_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notification_id}}",
+                "read"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/read-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Security",
+      "item": [
+        {
+          "name": "No token (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Garbage token (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer dev.1.9999999999.forged"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Member → admin dashboard (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{member_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin dashboard summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });",
+                  "pm.test('kpis', () => pm.expect(pm.response.json().data).to.include.keys('pickups_by_status','kg_collected','points_issued'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin points ledger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reward-transactions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reward-transactions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown endpoint (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nope",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nope"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('envelope', () => { const j = pm.response.json(); pm.expect(j).to.have.keys('success','message','data', ...(j.errors ? ['errors'] : [])); pm.expect(j.success).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
